@@ -227,6 +227,54 @@ print(pgl.maximumAreaEmptyConvex(points).area(),
   $O(n \log n)$. Only squared distances are compared, so the
   answer is exact; ties are broken arbitrarily. Needs at least two points.
 
+### Clustering
+
+Each function takes a list `V` of $n$ points and returns its clusters as a
+`list[list[Point]]`: a partition of `V`, the clusters largest first (clusters of
+equal size in the order of their first points) and the points of each in input
+order. Repeated points count separately, so a point appearing twice in `V`
+appears twice in the result. Squared distances are compared exactly, and ties
+between equally good partitions are broken arbitrarily.
+
+- `maximumSpacingClusters(V, k)` returns the `k` clusters that maximize the
+  smallest distance between points in different clusters — the partition
+  single-linkage clustering reaches at `k` clusters. Raises `ValueError` unless
+  $1 \le k \le n$. Complexity: the construction time of the Delaunay
+  triangulation of `V` plus $O(n \log n)$.
+
+- `proximityClusters(V, squaredThreshold)` returns the connected components of
+  the graph joining every two points at squared distance at most
+  `squaredThreshold`; a point with nothing that close is a cluster of its own.
+  The threshold is an exact number like a coordinate, and is inclusive, so
+  repeated points share a cluster from a threshold of 0 up. Complexity: the
+  construction time of the Delaunay triangulation of `V` plus $O(n \log n)$.
+
+- `minimumDiameterBipartition(V)` returns two clusters minimizing the larger of
+  their diameters; one cluster for a single point, none for an empty `V`.
+  Complexity $O(n^2)$ time and $O(n)$ space.
+
+- `kMeansClustering(V, k, seed=None)` returns `k` non-empty clusters such that
+  no point is strictly closer to another cluster's centroid than to its own: a
+  fixed point of Lloyd's iteration from k-means++ seeding, which need not
+  minimize the sum of squared distances to the centroids. The centroids are
+  compared exactly, so the iteration provably stops at such a fixed point. With
+  `seed=None` the seeding uses a fixed seed, so the same input always yields the
+  same clusters; an integer `seed` between 0 and $2^{32} - 1$ draws it from a
+  Mersenne Twister seeded with that value instead, and different seeds may reach
+  different fixed points. Raises `ValueError` unless $k \ge 1$ and `V` holds at
+  least `k` distinct points. Complexity $O(nk)$ time per round; the number of
+  rounds can be exponential in $n$.
+
+```python
+V = [pgl.Point(0,0), pgl.Point(1,0), pgl.Point(0,1), pgl.Point(10,10), pgl.Point(11,10), pgl.Point(30,0)]
+print(pgl.maximumSpacingClusters(V, 3))
+print(pgl.proximityClusters(V, 2))
+print(pgl.minimumDiameterBipartition(V))
+# Output: [[(0,0), (1,0), (0,1)], [(10,10), (11,10)], [(30,0)]]
+#         [[(0,0), (1,0), (0,1)], [(10,10), (11,10)], [(30,0)]]
+#         [[(0,0), (1,0), (0,1), (10,10), (11,10)], [(30,0)]]
+```
+
 ### Voronoi and power diagrams
 
 Each of these returns an unbounded [arrangement](data_structures.md#arrangement)

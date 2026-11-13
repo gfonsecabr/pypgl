@@ -144,6 +144,7 @@ Pangolin includes [fundamental algorithms](doc/algorithms.md):
 - **Visibility** graph and visibility polygon.
 - Hertel-Mehlhorn **convex partition**.
 - Find the **closest pair** of points using divide and conquer.
+- **Clustering** by maximum spacing, proximity, minimum diameter or k-means.
 - Smallest **enclosing disk and rectangle**.
 - Sort points by angle or Hilbert order.
 
@@ -168,7 +169,7 @@ reached end-of-life in October 2025; 3.9 users can stay on that release.
 pip install pypgl
 ```
 
-Pre-built wheels are published for CPython 3.10–3.14 on Linux (`manylinux_2_28`,
+Pre-built wheels are published for CPython 3.10–3.15 on Linux (`manylinux_2_28`,
 x86_64), macOS (Apple Silicon), and Windows, so most users need no compiler.
 
 ### From source

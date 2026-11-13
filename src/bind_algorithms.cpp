@@ -92,6 +92,77 @@ void bind_algorithms(nb::module_ &m) {
           "Return a Segment joining two of the given points at minimum distance from "
           "each other. O(n log n); ties are broken arbitrarily.");
 
+    // Clustering (algorithm/clustering.hpp). Each function answers a partition
+    // of the input as list[list[Point]], largest cluster first and the points
+    // of each in input order, repeated points counting separately. pgl states
+    // the bounds on k as PGL_ASSERTs, which would reach Python as a
+    // PreconditionError; the targeted checks below name the function instead.
+    // Squared distances are ERational here, so every comparison is exact.
+    m.def("maximumSpacingClusters",
+          [](const std::vector<Point> &points, std::size_t k) {
+              if (k < 1 || k > points.size())
+                  throw nb::value_error(
+                      "maximumSpacingClusters() needs 1 <= k <= len(points)");
+              return pgl::maximumSpacingClusters(points, k);
+          },
+          nb::arg("points"), nb::arg("k"),
+          "Partition the points into k clusters maximizing the smallest distance "
+          "between two points in different clusters: the partition single-linkage "
+          "clustering reaches at k clusters. Clusters come largest first, the points "
+          "of each in input order; ties between equally good partitions are broken "
+          "arbitrarily. The Delaunay triangulation's time plus O(n log n).");
+    m.def("proximityClusters",
+          [](const std::vector<Point> &points, const Num &squaredThreshold) {
+              return pgl::proximityClusters(points, squaredThreshold);
+          },
+          nb::arg("points"), nb::arg("squaredThreshold"),
+          "Partition the points into the connected components of the graph joining "
+          "every two points at squared distance at most squaredThreshold; a point with "
+          "nothing that close is a cluster of its own. Clusters come largest first, the "
+          "points of each in input order. The Delaunay triangulation's time plus "
+          "O(n log n).");
+    m.def("minimumDiameterBipartition",
+          [](const std::vector<Point> &points) {
+              return pgl::minimumDiameterBipartition(points);
+          },
+          nb::arg("points"),
+          "Split the points into two clusters minimizing the larger of their "
+          "diameters, largest first; one cluster for a single point and none for an "
+          "empty list. Ties are broken arbitrarily. O(n^2) time, O(n) space.");
+    {
+        // The C++ overload taking a random-bit generator cannot take a Python
+        // one, so it is spelled as a seed for a std::mt19937 -- the engine the
+        // generator-free overload seeds itself, with its own fixed seed, when
+        // `seed` is None.
+        auto kMeans = [](const std::vector<Point> &points, std::size_t k,
+                         std::optional<std::uint32_t> seed) {
+            if (k < 1)
+                throw nb::value_error("kMeansClustering() needs k >= 1");
+            std::vector<Point> distinct(points);
+            pgl::sortDistinctPoints(distinct);
+            if (distinct.size() < k)
+                throw nb::value_error(
+                    "kMeansClustering() needs at least k distinct points");
+            if (!seed)
+                return pgl::kMeansClustering(points, k);
+            std::mt19937 generator(*seed);
+            return pgl::kMeansClustering(points, k, generator);
+        };
+        m.def("kMeansClustering", kMeans, nb::arg("points"), nb::arg("k"),
+              nb::arg("seed") = nb::none(),
+              "Partition the points into k non-empty clusters by Lloyd's k-means "
+              "iteration from k-means++ seeding. The result is a fixed point: no point "
+              "is strictly closer to another cluster's centroid than to its own -- a "
+              "local optimum of the sum of squared distances to the centroids, not "
+              "necessarily the global one. Centroids are compared exactly, so the "
+              "iteration provably stops. With seed=None the seeding uses a fixed seed, "
+              "so the same input always yields the same clusters; an integer seed "
+              "(0 <= seed < 2**32) draws the seeding from a Mersenne Twister seeded with "
+              "it. Needs k >= 1 and at least k distinct points. Clusters come largest "
+              "first, the points of each in input order. O(nk) per round; the number of "
+              "rounds can be exponential in n.");
+    }
+
     // The union of many regions in one arrangement, rather than one arrangement
     // per step as folding regularizedUnion over the list would build. Bound once
     // per operand type, since the C++ template takes a homogeneous range.

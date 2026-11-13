@@ -19,6 +19,8 @@ def test_algorithms_are_public():
         "sortPoints", "sortDistinctPoints", "sortAround", "sortAlong", "hilbertSort",
         "polyominoes", "polyominoesUpTo",
         "smallestEnclosingDisk", "closestPair", "regularizedUnionOf",
+        "maximumSpacingClusters", "proximityClusters", "minimumDiameterBipartition",
+        "kMeansClustering",
         "findEmptyTriangles", "findEmptyQuadrilaterals", "findEmptyConvexQuadrilaterals",
         "maximumAreaEmptyConvex", "maximumVerticesEmptyConvex",
     }

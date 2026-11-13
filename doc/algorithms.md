@@ -169,14 +169,14 @@ count: three collinear points are no empty triangle, and every vertex of an
 empty quadrilateral is a proper corner rather than a straight angle. Every
 function reads its input as a *set*, so coincident points count once.
 
-- [`findEmptyTriangles(points)`](https://gfonsecabr.github.io/pgl/namespacepgl.html#a4eb3ec100b2467c31098a7c5765db54d "Returns every empty triangle of points with p as a vertex."): Returns every empty
+- [`findEmptyTriangles(points)`](https://gfonsecabr.github.io/pgl/namespacepgl.html#ac541e0413961f391411afff9d36d4ee0 "Returns every empty triangle of points with p as a vertex."): Returns every empty
   [`Triangle`](shapes.md#triangle), in $O(n^2 \log n + k)$ time for `n`
   distinct points and `k` triangles.
 
-- [`findEmptyQuadrilaterals(points)`](https://gfonsecabr.github.io/pgl/namespacepgl.html#a04d25debda567b1c1b4c62a1dbd26c08 "Returns every empty quadrilateral of points with p as a vertex."): Returns every empty quadrilateral as a
+- [`findEmptyQuadrilaterals(points)`](https://gfonsecabr.github.io/pgl/namespacepgl.html#a16982e263323062570ae38926118c12e "Returns every empty quadrilateral of points with p as a vertex."): Returns every empty quadrilateral as a
   [`Polygon`](shapes.md#polygon) — simple, and possibly non-convex.
 
-- [`findEmptyConvexQuadrilaterals(points)`](https://gfonsecabr.github.io/pgl/namespacepgl.html#a8b2a0c6543d395d9b179e51456d340e6 "Returns every empty convex quadrilateral of points with p as a vertex."): Returns the convex ones only, as
+- [`findEmptyConvexQuadrilaterals(points)`](https://gfonsecabr.github.io/pgl/namespacepgl.html#a3dc3ad5fd96f1cd8aacb0e1301d5acb9 "Returns every empty convex quadrilateral of points with p as a vertex."): Returns the convex ones only, as
   [`Convex`](shapes.md#convex).
 
 Each of the three also takes a second argument narrowing what is reported, which
@@ -206,13 +206,13 @@ quadrilaterals and one convex one.
 
 The largest empty convex polygon is a single answer rather than a list:
 
-- [`maximumAreaEmptyConvex(points)`](https://gfonsecabr.github.io/pgl/namespacepgl.html#aad8c8678d5edf650eb7b2e80d107b265 "Returns an empty convex polygon of points with the largest area."): Returns an empty convex polygon of `points`
+- [`maximumAreaEmptyConvex(points)`](https://gfonsecabr.github.io/pgl/namespacepgl.html#a0890398871a63de505ef0dce272820f1 "Returns an empty convex polygon of points with the largest area."): Returns an empty convex polygon of `points`
   with the largest area, as a [`Convex`](shapes.md#convex). When no three points
   are non-collinear it returns the longest empty segment instead — two
   consecutive points along their line, as a two-vertex [`Convex`](https://gfonsecabr.github.io/pgl/structpgl_1_1Convex.html "Closed convex polygon stored by its vertices.") (one vertex for a
   single point, none for none). Complexity $O(n^3)$ time and $O(n^2)$ space.
 
-- [`maximumVerticesEmptyConvex(points)`](https://gfonsecabr.github.io/pgl/namespacepgl.html#a5e655d3e8e00297b0edbaf83e04ecf59 "Returns an empty convex polygon of points with the most vertices."): The same for the most vertices.
+- [`maximumVerticesEmptyConvex(points)`](https://gfonsecabr.github.io/pgl/namespacepgl.html#a58cc7c7046c01c535ce3aaa8b45d5096 "Returns an empty convex polygon of points with the most vertices."): The same for the most vertices.
   Complexity $O(n^3)$ time and $O(n^2)$ space.
 
 ```python
@@ -229,6 +229,54 @@ print(pgl.maximumAreaEmptyConvex(points).area(),
   $O(n \log n)$. Only squared distances are compared, so the
   answer is exact; ties are broken arbitrarily. Needs at least two points.
 
+### Clustering
+
+Each function takes a list `V` of $n$ points and returns its clusters as a
+`list[list[Point]]`: a partition of `V`, the clusters largest first (clusters of
+equal size in the order of their first points) and the points of each in input
+order. Repeated points count separately, so a point appearing twice in `V`
+appears twice in the result. Squared distances are compared exactly, and ties
+between equally good partitions are broken arbitrarily.
+
+- [`maximumSpacingClusters(V, k)`](https://gfonsecabr.github.io/pgl/namespacepgl.html#a6f53a8eee2f16fcacab20873be827ae0 "Partitions points into k clusters that are as far apart as possible.") returns the `k` clusters that maximize the
+  smallest distance between points in different clusters — the partition
+  single-linkage clustering reaches at `k` clusters. Raises `ValueError` unless
+  $1 \le k \le n$. Complexity: the construction time of the Delaunay
+  triangulation of `V` plus $O(n \log n)$.
+
+- [`proximityClusters(V, squaredThreshold)`](https://gfonsecabr.github.io/pgl/namespacepgl.html#a49e3e92cd33063c9269d7012eb7f00a6 "Partitions points into the clusters of points chained by short steps.") returns the connected components of
+  the graph joining every two points at squared distance at most
+  `squaredThreshold`; a point with nothing that close is a cluster of its own.
+  The threshold is an exact number like a coordinate, and is inclusive, so
+  repeated points share a cluster from a threshold of 0 up. Complexity: the
+  construction time of the Delaunay triangulation of `V` plus $O(n \log n)$.
+
+- [`minimumDiameterBipartition(V)`](https://gfonsecabr.github.io/pgl/namespacepgl.html#a5379faa2af2c954eb70c643392c9c304 "Splits points into two clusters minimizing the larger diameter.") returns two clusters minimizing the larger of
+  their diameters; one cluster for a single point, none for an empty `V`.
+  Complexity $O(n^2)$ time and $O(n)$ space.
+
+- [`kMeansClustering(V, k, seed=None)`](https://gfonsecabr.github.io/pgl/namespacepgl.html#a6c1a67eeeb2f0f5b3f07d6d5382148ba "Partitions points into k clusters by Lloyd's k-means iteration.") returns `k` non-empty clusters such that
+  no point is strictly closer to another cluster's centroid than to its own: a
+  fixed point of Lloyd's iteration from k-means++ seeding, which need not
+  minimize the sum of squared distances to the centroids. The centroids are
+  compared exactly, so the iteration provably stops at such a fixed point. With
+  `seed=None` the seeding uses a fixed seed, so the same input always yields the
+  same clusters; an integer `seed` between 0 and $2^{32} - 1$ draws it from a
+  Mersenne Twister seeded with that value instead, and different seeds may reach
+  different fixed points. Raises `ValueError` unless $k \ge 1$ and `V` holds at
+  least `k` distinct points. Complexity $O(nk)$ time per round; the number of
+  rounds can be exponential in $n$.
+
+```python
+V = [pgl.Point(0,0), pgl.Point(1,0), pgl.Point(0,1), pgl.Point(10,10), pgl.Point(11,10), pgl.Point(30,0)]
+print(pgl.maximumSpacingClusters(V, 3))
+print(pgl.proximityClusters(V, 2))
+print(pgl.minimumDiameterBipartition(V))
+# Output: [[(0,0), (1,0), (0,1)], [(10,10), (11,10)], [(30,0)]]
+#         [[(0,0), (1,0), (0,1)], [(10,10), (11,10)], [(30,0)]]
+#         [[(0,0), (1,0), (0,1), (10,10), (11,10)], [(30,0)]]
+```
+
 ### Voronoi and power diagrams
 
 Each of these returns an unbounded [arrangement](data_structures.md#arrangement)
@@ -240,15 +288,15 @@ meaning. On a diagram edge or vertex the query ties, and `locateFace` picks one
 of the tied faces by its infinitesimal-perturbation rule; `locateCell`, followed
 by the faces around the cell it returns, recovers every tied answer.
 
-- [`voronoiDiagram(sites)`](https://gfonsecabr.github.io/pgl/namespacepgl.html#a6cc9b13abeb83be524eebae5c690fe2a "Computes the Voronoi diagram of a set of points.") returns the Voronoi diagram of a list of points as an [`Arrangement`](data_structures.md#arrangement), every face labeled with the one site nearest to it. It is the dual of the Delaunay triangulation and is computed that way, in the time of that triangulation plus $O(n \log n)$ for sites in general position; a caller already holding a `Triangulation` of the same points can call its own `voronoiDiagram()` instead. Sites that all lie on one line have no dual to borrow and are sorted along it instead, in $O(n \log n)$, the diagram being the parallel slabs between the bisectors of consecutive sites. Repeated sites share a cell, which carries one of them. Raises `ValueError` for an empty list.
+- [`voronoiDiagram(sites)`](https://gfonsecabr.github.io/pgl/namespacepgl.html#aeb98a9d64f98d4ae526d5ef3380ccdef "Computes the Voronoi diagram of a set of points.") returns the Voronoi diagram of a list of points as an [`Arrangement`](data_structures.md#arrangement), every face labeled with the one site nearest to it. It is the dual of the Delaunay triangulation and is computed that way, in the time of that triangulation plus $O(n \log n)$ for sites in general position; a caller already holding a `Triangulation` of the same points can call its own `voronoiDiagram()` instead. Sites that all lie on one line have no dual to borrow and are sorted along it instead, in $O(n \log n)$, the diagram being the parallel slabs between the bisectors of consecutive sites. Repeated sites share a cell, which carries one of them. Raises `ValueError` for an empty list.
 
-- [`voronoiDiagram(sites, k)`](https://gfonsecabr.github.io/pgl/namespacepgl.html#a6cc9b13abeb83be524eebae5c690fe2a "Computes the Voronoi diagram of a set of points.") returns the order-$k$ diagram as a [`PointListArrangement`](https://gfonsecabr.github.io/pgl/classpgl_1_1Arrangement.html "The planar subdivision induced by a set of one-dimensional shapes."): each face is labeled with the **list** of the $k$ sites nearest to it, in their order in `sites`. A face is the region where one set of $k$ sites is nearer than every other site, and neighboring faces differ by a single swap; empty cells never appear, so there are far fewer faces than $k$-element subsets. The orders are built one on top of the next by Lee's refinement. Sites that all lie on one line are sorted along it instead — the $k$ nearest are then always $k$ consecutive sites, and the diagram is the slabs where one run hands over to the next — in $O(n \log n + (n - k + 1)\, k \log k)$. Repeated sites not all on one line have no refinement to take and fall back to cutting every bisector against every site. `k` must be between 1 and `len(sites)`, and `k = 1` still answers a [`PointListArrangement`](https://gfonsecabr.github.io/pgl/classpgl_1_1Arrangement.html "The planar subdivision induced by a set of one-dimensional shapes."), of one-element lists.
+- [`voronoiDiagram(sites, k)`](https://gfonsecabr.github.io/pgl/namespacepgl.html#aeb98a9d64f98d4ae526d5ef3380ccdef "Computes the Voronoi diagram of a set of points.") returns the order-$k$ diagram as a [`PointListArrangement`](https://gfonsecabr.github.io/pgl/classpgl_1_1Arrangement.html "The planar subdivision induced by a set of one-dimensional shapes."): each face is labeled with the **list** of the $k$ sites nearest to it, in their order in `sites`. A face is the region where one set of $k$ sites is nearer than every other site, and neighboring faces differ by a single swap; empty cells never appear, so there are far fewer faces than $k$-element subsets. The orders are built one on top of the next by Lee's refinement. Sites that all lie on one line are sorted along it instead — the $k$ nearest are then always $k$ consecutive sites, and the diagram is the slabs where one run hands over to the next — in $O(n \log n + (n - k + 1)\, k \log k)$. Repeated sites not all on one line have no refinement to take and fall back to cutting every bisector against every site. `k` must be between 1 and `len(sites)`, and `k = 1` still answers a [`PointListArrangement`](https://gfonsecabr.github.io/pgl/classpgl_1_1Arrangement.html "The planar subdivision induced by a set of one-dimensional shapes."), of one-element lists.
 
-- [`farthestVoronoiDiagram(sites)`](https://gfonsecabr.github.io/pgl/namespacepgl.html#acd245756f72c23fd64d5354a65c7d39b "Computes the farthest-point Voronoi diagram of a set of points.") returns the farthest-point Voronoi diagram as an [`Arrangement`](https://gfonsecabr.github.io/pgl/classpgl_1_1Arrangement.html "The planar subdivision induced by a set of one-dimensional shapes."), every face labeled with the one site **farthest** from it. Only a vertex of the convex hull owns a cell — a site the hull contains is strictly farthest nowhere — and every cell is unbounded, so the diagram is a tree of segments and rays with no bounded face. $O(n \log n + h^3)$ for $h$ hull vertices.
+- [`farthestVoronoiDiagram(sites)`](https://gfonsecabr.github.io/pgl/namespacepgl.html#a01c60abce6e81ebe1a135f58055623f1 "Computes the farthest-point Voronoi diagram of a set of points.") returns the farthest-point Voronoi diagram as an [`Arrangement`](https://gfonsecabr.github.io/pgl/classpgl_1_1Arrangement.html "The planar subdivision induced by a set of one-dimensional shapes."), every face labeled with the one site **farthest** from it. Only a vertex of the convex hull owns a cell — a site the hull contains is strictly farthest nowhere — and every cell is unbounded, so the diagram is a tree of segments and rays with no bounded face. $O(n \log n + h^3)$ for $h$ hull vertices.
 
-- [`powerDiagram(disks)`](https://gfonsecabr.github.io/pgl/namespacepgl.html#acdaa70fea88f1688d348bf191da38f13 "Computes the power diagram of a set of disks.") is the Voronoi diagram of a list of [`Disk`](shapes.md#disk)s under the power distance $|x - c|^2 - r^2$, returned as a `DiskArrangement` whose faces carry the disk that owns them. Its cells are still convex, but a disk its neighbors swallow owns no cell at all and a disk's center may fall outside its own cell; disks of equal radius give the Voronoi diagram of their centers. Only squared radii are used, so it is exact even for a disk through three points, whose radius is irrational. $O(n^3 \log n)$.
+- [`powerDiagram(disks)`](https://gfonsecabr.github.io/pgl/namespacepgl.html#a919d0117ac634be589de6ab56049902b "Computes the power diagram of a set of disks.") is the Voronoi diagram of a list of [`Disk`](shapes.md#disk)s under the power distance $|x - c|^2 - r^2$, returned as a `DiskArrangement` whose faces carry the disk that owns them. Its cells are still convex, but a disk its neighbors swallow owns no cell at all and a disk's center may fall outside its own cell; disks of equal radius give the Voronoi diagram of their centers. Only squared radii are used, so it is exact even for a disk through three points, whose radius is irrational. $O(n^3 \log n)$.
 
-- [`powerDiagram(disks, k)`](https://gfonsecabr.github.io/pgl/namespacepgl.html#acdaa70fea88f1688d348bf191da38f13 "Computes the power diagram of a set of disks.") is the order-$k$ power diagram, a [`DiskListArrangement`](https://gfonsecabr.github.io/pgl/classpgl_1_1Arrangement.html "The planar subdivision induced by a set of one-dimensional shapes.") whose faces carry the list of the $k$ disks of least power, in their order in `disks`, built by cutting every radical axis against every site.
+- [`powerDiagram(disks, k)`](https://gfonsecabr.github.io/pgl/namespacepgl.html#a919d0117ac634be589de6ab56049902b "Computes the power diagram of a set of disks.") is the order-$k$ power diagram, a [`DiskListArrangement`](https://gfonsecabr.github.io/pgl/classpgl_1_1Arrangement.html "The planar subdivision induced by a set of one-dimensional shapes.") whose faces carry the list of the $k$ disks of least power, in their order in `disks`, built by cutting every radical axis against every site.
 
 ```python
 sites = [pgl.Point(0,0), pgl.Point(6,0), pgl.Point(3,5), pgl.Point(8,6)]

@@ -104,12 +104,14 @@ are those outputs, kept in [`figures/`](figures).
 <td width="33%" valign="top" align="center">
 <a href="example_convexlayers.py"><img src="figures/example_convexlayers.svg" width="100%"/></a>
 </td>
-<td width="33%"></td>
+<td width="33%" valign="top" align="center">
+<a href="example_clustering.py"><img src="figures/example_clustering.svg" width="100%"/></a>
+</td>
 <td width="33%"></td>
 </tr>
 <tr>
 <td valign="top"><a href="example_convexlayers.py"><code>convexlayers</code></a> Peels the convex layers of a point set by erasing hull vertices from a <a href="../doc/data_structures.md#dynamic-convex-hull"><code>DynamicConvexHull</code></a>.</td>
-<td></td>
+<td valign="top"><a href="example_clustering.py"><code>clustering</code></a> Clusters one point set by <a href="../doc/algorithms.md#clustering">maximum spacing, k-means, proximity and minimum diameter</a>.</td>
 <td></td>
 </tr>
 </table>

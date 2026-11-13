@@ -13,7 +13,7 @@ build-backend = "scikit_build_core.build"
 
 [project]
 name = "pypgl"
-version = "1.11.0"
+version = "1.12.0"
 description = "Python bindings for the Pangolin (pgl) exact geometry library"
 # README.md is the user-facing front page rendered on PyPI.
 readme = "README.md"
@@ -35,6 +35,7 @@ classifiers = [
   "Programming Language :: Python :: 3.12",
   "Programming Language :: Python :: 3.13",
   "Programming Language :: Python :: 3.14",
+  "Programming Language :: Python :: 3.15",
   "Topic :: Scientific/Engineering :: Mathematics",
   "Typing :: Typed",
 ]
@@ -66,9 +67,9 @@ sdist.exclude = [".ipynb_checkpoints", "**/*.ipynb", ".pytest_cache",
 # wheel build needs only a modern compiler — no system libraries to install.
 # The sdist does not ship the gitignored .pgl-ref/, so CMake FetchContents the
 # pinned pgl commit (see CMakeLists.txt) during each build.
-# cp314 needs cibuildwheel >= 3 (see the pinned action in wheels.yml). The
-# pattern is deliberately cp314-*, not cp314t-*, so the free-threaded build is
-# left out: nanobind supports it, but it is a separate ABI and a separate wheel
+# cp315 needs cibuildwheel >= 4.2 (see the pinned action in wheels.yml). The
+# patterns are deliberately cp314-*/cp315-*, not cp314t-*/cp315t-*, so the
+# free-threaded builds are left out: nanobind supports it, but it is a separate ABI and a separate wheel
 # per platform, and nothing has asked for it yet.
 #
 # cp39 is gone as of 0.7.0. It was a deliberate choice and not a forced one --
@@ -79,7 +80,7 @@ sdist.exclude = [".ipynb_checkpoints", "**/*.ipynb", ".pytest_cache",
 # requires >= 3.10, so the question is settled either way. Anyone still on 3.9
 # can stay on pypgl 0.6.0; requires-python keeps pip from offering them this
 # release.
-build = "cp310-* cp311-* cp312-* cp313-* cp314-*"
+build = "cp310-* cp311-* cp312-* cp313-* cp314-* cp315-*"
 # Skip PyPy (nanobind targets CPython), 32-bit, and musl (lean matrix to start).
 skip = "pp* *_i686 *-win32 *-musllinux_*"
 build-frontend = "build"
@@ -107,3 +108,9 @@ environment = { MACOSX_DEPLOYMENT_TARGET = "10.15" }
 # the runner is pinned to windows-2022 in the workflow so this generator name is
 # stable.
 environment = { CMAKE_GENERATOR = "Visual Studio 17 2022", CMAKE_GENERATOR_TOOLSET = "ClangCL" }
+# cibuildwheel 4 repairs Windows wheels with delvewheel by default. The extension
+# links no DLL beyond the system and MSVC runtimes, which delvewheel would skip
+# anyway, so the step is turned off to keep the wheel exactly as v3 built it.
+# (v4's other new default, abi3audit, only runs on abi3 wheels, so it never
+# fires here.)
+repair-wheel-command = ""
