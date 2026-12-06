@@ -62,7 +62,7 @@ def draw_panel(canvas, clusters, offset, title):
         color = "#94a3b8" if len(cluster) == 1 else COLORS[i % len(COLORS)]
         shifted = [p + offset for p in cluster]
         canvas.stroke(color).fill(color).fillOpacity("15%").draw(pgl.Convex(shifted))
-        canvas.fillOpacity("100%").stroke("white").draw(shifted)
+        canvas.fillOpacity("100%").draw(shifted)
     canvas.stroke("#1e293b").draw(pgl.Text(title, offset + pgl.Point(50, 108), 7.0))
 
 
@@ -81,7 +81,6 @@ def main():
     bipartition = pgl.minimumDiameterBipartition(points)
 
     canvas = pgl.Canvas()
-    canvas.pointRadius("4")
     draw_panel(canvas, spacing, pgl.Point(0, 130), "maximumSpacingClusters(V, 7)")
     draw_panel(canvas, k_means, pgl.Point(130, 130), "kMeansClustering(V, 4)")
     draw_panel(canvas, proximity, pgl.Point(0, 0), "proximityClusters(V, 36)")

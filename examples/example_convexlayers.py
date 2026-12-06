@@ -50,7 +50,7 @@ def main():
         color = COLORS[i % len(COLORS)]
         canvas.stroke(color).fill(color).fillOpacity("8%").draw(layer)
 
-    canvas.stroke("white").fill("black").fillOpacity("100%").draw(points)
+    canvas.stroke("black").fill("black").fillOpacity("100%").draw(points)
 
     canvas.writeSVG("example_convexlayers.svg")
 
