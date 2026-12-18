@@ -176,6 +176,13 @@ is the number of stored points and $h$ the number of hull vertices.
   the dot product with `d`, the lexicographically smallest among ties. The set
   must not be empty and `d` must not be zero.
 
+- `tangentVertex(p)` and `tangentVertexCW(p)` return, in $O(\log^2 n)$ time,
+  the counterclockwise and clockwise ends of the hull seen from `p`: the hull
+  vertex `t` with every stored point to the right, respectively the left, of or
+  on the line from `p` through `t`. Where that line runs along a hull edge, they
+  return the endpoint nearer to `p`. The set must not be empty and its closed
+  hull must not contain `p`.
+
 - `contains`, `boundaryContains`, `interiorContains`, `intersects`,
   `interiorsIntersect`, `separates` and `crosses` accept every shape and answer
   as the same predicate on `convexHull()`. With $k$ the number of vertices of

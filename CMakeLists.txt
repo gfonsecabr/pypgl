@@ -34,7 +34,7 @@ if(NOT PGL_INCLUDE_DIR)
     # checked out at, and a tag can be moved where a SHA cannot.
     FetchContent_Declare(pgl
       GIT_REPOSITORY https://github.com/gfonsecabr/pgl
-      GIT_TAG        45a64cc13727cdffd7f76d1e1d1bc7e7e681c7c3)
+      GIT_TAG        34d8ddeac27e4185dc180e536e97586619778978)
     FetchContent_MakeAvailable(pgl)
     set(PGL_INCLUDE_DIR "${pgl_SOURCE_DIR}/include")
   endif()

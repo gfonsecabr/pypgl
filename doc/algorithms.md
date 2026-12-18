@@ -277,6 +277,45 @@ print(pgl.minimumDiameterBipartition(V))
 #         [[(0,0), (1,0), (0,1), (10,10), (11,10)], [(30,0)]]
 ```
 
+### Tukey depth
+
+The Tukey depth of a point `q` with respect to a list `V` of $n$ points is the
+fewest points of `V` in a closed half-plane containing `q`. Repeated points
+count separately. Everything is decided by exact sign tests, and every boundary
+line of a depth region passes through two points of `V`, so the regions and the
+median are exact.
+
+- [`tukeyDepth(V, q)`](https://gfonsecabr.github.io/pgl/namespacepgl.html#afd237c37927d07053737f6da249f87ea "Returns the Tukey depth of a point with respect to a point set: the fewest points of the set in a closed half-plane containing it.") returns the depth of `q`, between 0 and $n$; copies of `q`
+  in `V` count for every half-plane. Complexity $O(n \log n)$.
+
+- [`tukeyRegion(V, k)`](https://gfonsecabr.github.io/pgl/namespacepgl.html#a878e4f19e2e1bb8826558e11b861d9d4 "Returns the region of points of Tukey depth at least k with respect to a point set.") returns the points of depth at least `k` as a
+  [`HalfplaneIntersection`](https://gfonsecabr.github.io/pgl/structpgl_1_1HalfplaneIntersection.html "Intersection of closed half-planes; convex but possibly unbounded or empty."): the whole plane for `k = 0`, the convex hull of `V`
+  for `k = 1`, and empty when `k` exceeds every depth. It may be a single point
+  or a segment. Complexity $O(n k^{1/3} \log^2 n)$ time and $O(n k^{1/3})$
+  space when no point of `V` repeats, and $O(n^2 \log^2 n)$ time and $O(n^2)$
+  space otherwise.
+
+- [`tukeyRegion(V)`](https://gfonsecabr.github.io/pgl/namespacepgl.html#a878e4f19e2e1bb8826558e11b861d9d4 "Returns the region of points of Tukey depth at least k with respect to a point set.") returns the deepest region: the points whose depth is the
+  largest, as a [`HalfplaneIntersection`](https://gfonsecabr.github.io/pgl/structpgl_1_1HalfplaneIntersection.html "Intersection of closed half-planes; convex but possibly unbounded or empty.") like [`tukeyRegion(V, k)`](https://gfonsecabr.github.io/pgl/namespacepgl.html#a878e4f19e2e1bb8826558e11b861d9d4 "Returns the region of points of Tukey depth at least k with respect to a point set."). It may be a
+  polygon, a segment or a point, and is the whole plane for an empty `V`.
+  Complexity $O(n^{4/3} \log^3 n)$ time and $O(n^{4/3})$ space when no point of
+  `V` repeats, and $O(n^2 \log^3 n)$ time and $O(n^2)$ space otherwise.
+
+- [`tukeyMedian(V)`](https://gfonsecabr.github.io/pgl/namespacepgl.html#ac35d5443d209b3cd0a780a122a0d7024 "Returns the Tukey median of a point set: the centroid of the region of its deepest points.") returns the Tukey median, the centroid of the deepest region
+  — of its area, its midpoint or the point itself, as that region is a polygon,
+  a segment or a point. Raises `ValueError` for an empty `V`. Same complexity as
+  [`tukeyRegion(V)`](https://gfonsecabr.github.io/pgl/namespacepgl.html#a878e4f19e2e1bb8826558e11b861d9d4 "Returns the region of points of Tukey depth at least k with respect to a point set.").
+
+```python
+V = [pgl.Point(0,0), pgl.Point(6,0), pgl.Point(6,6), pgl.Point(0,6), pgl.Point(3,1), pgl.Point(3,5)]
+print(pgl.tukeyDepth(V, pgl.Point(3,3)), pgl.tukeyDepth(V, pgl.Point(1,3)))
+print(pgl.tukeyRegion(V, 2).vertices())
+print(pgl.tukeyRegion(V).samePointSet(pgl.Point(3,3)), pgl.tukeyMedian(V))
+# Output: 3 1
+#         [(21/5,3), (3,5), (9/5,3), (3,1)]
+#         True (3,3)
+```
+
 ### Voronoi and power diagrams
 
 Each of these returns an unbounded [arrangement](data_structures.md#arrangement)

@@ -163,6 +163,49 @@ void bind_algorithms(nb::module_ &m) {
               "rounds can be exponential in n.");
     }
 
+    // Tukey depth (algorithm/tukeydepth.hpp). Every boundary line of a depth
+    // region passes through two input points, so the regions are exact
+    // HalfplaneIntersections and the median an exact Point. pgl's one
+    // precondition (a non-empty input for the median) is a PGL_ASSERT; the
+    // targeted check below names the function instead.
+    m.def("tukeyDepth",
+          [](const std::vector<Point> &points, const Point &query) {
+              return pgl::tukeyDepth(points, query);
+          },
+          nb::arg("points"), nb::arg("query"),
+          "The Tukey (half-plane) depth of query: the fewest of the points in a closed "
+          "half-plane containing it, between 0 and len(points). Repeated points count "
+          "separately, and copies of query count for every half-plane. O(n log n).");
+    m.def("tukeyRegion",
+          [](const std::vector<Point> &points, std::size_t k) {
+              return pgl::tukeyRegion(points, k);
+          },
+          nb::arg("points"), nb::arg("k"),
+          "The points of Tukey depth at least k, as a closed convex "
+          "HalfplaneIntersection whose every boundary line passes through two of the "
+          "points: the whole plane for k = 0, the convex hull for k = 1, and empty once k "
+          "exceeds every depth. It may be a single point or a segment. Repeated points "
+          "count separately. O(n k^(1/3) log^2 n) time and O(n k^(1/3)) space when no "
+          "point repeats, O(n^2 log^2 n) time and O(n^2) space otherwise.");
+    m.def("tukeyRegion",
+          [](const std::vector<Point> &points) { return pgl::tukeyRegion(points); },
+          nb::arg("points"),
+          "The deepest region: the points whose Tukey depth is the largest, as a "
+          "HalfplaneIntersection like tukeyRegion(points, k). It may be a polygon, a "
+          "segment or a single point, and is the whole plane for no points. "
+          "O(n^(4/3) log^3 n) time and O(n^(4/3)) space when no point repeats, "
+          "O(n^2 log^3 n) time and O(n^2) space otherwise.");
+    m.def("tukeyMedian",
+          [](const std::vector<Point> &points) -> Point {
+              if (points.empty())
+                  throw nb::value_error("tukeyMedian() needs at least one point");
+              return pgl::tukeyMedian(points);
+          },
+          nb::arg("points"),
+          "The Tukey median: the centroid of the deepest region -- of its area, its "
+          "midpoint, or the point itself, as that region is a polygon, a segment or a "
+          "point. Exact. The points must not be empty. Same bounds as tukeyRegion(points).");
+
     // The union of many regions in one arrangement, rather than one arrangement
     // per step as folding regularizedUnion over the list would build. Bound once
     // per operand type, since the C++ template takes a homogeneous range.

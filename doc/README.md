@@ -29,8 +29,8 @@ README](../README.md) for a tour, then:
   [transformations](shape_methods.md#transformations), intersections, distances,
   and iteration.
 - [algorithms.md](algorithms.md) — convex hull, segment intersection, smallest
-  enclosing disk, closest pair, clustering, visibility, point sorting,
-  polyominoes.
+  enclosing disk, closest pair, clustering, Tukey depth, visibility, point
+  sorting, polyominoes.
 - [data_structures.md](data_structures.md) — [`ShapeTree`](https://gfonsecabr.github.io/pgl/classpgl_1_1ShapeTree.html "Shape tree of bounded shapes."), [`IntervalTree`](https://gfonsecabr.github.io/pgl/classpgl_1_1IntervalTree.html "Mutable interval tree over the projection of bounded shapes."),
   [`DynamicConvexHull`](https://gfonsecabr.github.io/pgl/classpgl_1_1DynamicConvexHull.html "A set of points that keeps its convex hull under insertion and erasure."), [`Triangulation`](https://gfonsecabr.github.io/pgl/structpgl_1_1Triangulation.html "Triangulation whose connectivity may change and whose vertex set may grow."), [`Arrangement`](https://gfonsecabr.github.io/pgl/classpgl_1_1Arrangement.html "The planar subdivision induced by a set of one-dimensional shapes.") and [`Graph`](https://gfonsecabr.github.io/pgl/classpgl_1_1Graph.html "Undirected simple graph stored as adjacency sets.").
 - [canvas.md](canvas.md) — drawing shapes and exporting them as SVG, PDF or Ipe,

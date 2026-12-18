@@ -145,6 +145,7 @@ Pangolin includes [fundamental algorithms](doc/algorithms.md):
 - Hertel-Mehlhorn **convex partition**.
 - Find the **closest pair** of points using divide and conquer.
 - **Clustering** by maximum spacing, proximity, minimum diameter or k-means.
+- **Tukey depth** of a point, the depth regions and the Tukey median.
 - Smallest **enclosing disk and rectangle**.
 - Sort points by angle or Hilbert order.
 

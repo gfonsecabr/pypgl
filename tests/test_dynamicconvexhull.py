@@ -93,6 +93,74 @@ def test_random_updates_match_a_static_hull(seed):
         _check_hull(hull, stored)
 
 
+def _cross(o, a, b):
+    return (a.x() - o.x()) * (b.y() - o.y()) - (a.y() - o.y()) * (b.x() - o.x())
+
+
+def _reference_tangent(stored, vertices, p, clockwise):
+    """The hull vertex t with every stored point right of (left of, when
+    clockwise) or on the line from p through t, the one nearer to p where that
+    line runs along a hull edge."""
+    sign = -1 if clockwise else 1
+    ends = [t for t in vertices if all(sign * _cross(p, t, x) <= 0 for x in stored)]
+    return min(ends, key=lambda t: (t.x() - p.x()) ** 2 + (t.y() - p.y()) ** 2)
+
+
+@pytest.mark.parametrize("seed", range(20))
+def test_tangent_vertices_match_brute_force(seed):
+    rng = random.Random(seed)
+    span = rng.choice([2, 4, 8])
+    hull = pgl.DynamicConvexHull()
+    stored = set()
+    half = Fraction(1, 2)
+    asked = 0
+    along_an_edge = 0
+    for _ in range(60):
+        p = P(rng.randint(0, span), rng.randint(0, span))
+        if rng.random() < 0.6:
+            hull.insert(p)
+            stored.add(p)
+        else:
+            hull.erase(p)
+            stored.discard(p)
+        if not stored:
+            continue
+        vertices = _reference_vertices(stored)
+        convex = pgl.Convex(list(stored))
+        for _ in range(15):
+            q = P(rng.randint(-4, 2 * span + 4) * half, rng.randint(-4, 2 * span + 4) * half)
+            if convex.contains(q):
+                with pytest.raises(pgl.PreconditionError):
+                    hull.tangentVertex(q)
+                with pytest.raises(pgl.PreconditionError):
+                    hull.tangentVertexCW(q)
+                continue
+            ccw = hull.tangentVertex(q)
+            cw = hull.tangentVertexCW(q)
+            assert ccw == _reference_tangent(stored, vertices, q, False)
+            assert cw == _reference_tangent(stored, vertices, q, True)
+            asked += 1
+            along_an_edge += any(_cross(q, ccw, x) == 0 and x != ccw for x in vertices)
+    assert asked > 300
+    assert along_an_edge > 0
+
+
+def test_tangent_vertices_of_degenerate_hulls():
+    one = pgl.DynamicConvexHull([P(2, 3)])
+    assert one.tangentVertex(P(0, 0)) == one.tangentVertexCW(P(0, 0)) == P(2, 3)
+    segment = pgl.DynamicConvexHull([P(0, 0), P(2, 2), P(4, 4)])
+    # Beyond one end of the segment both ends of the view are the nearer end.
+    assert segment.tangentVertex(P(6, 6)) == segment.tangentVertexCW(P(6, 6)) == P(4, 4)
+    assert segment.tangentVertex(P(-1, -1)) == segment.tangentVertexCW(P(-1, -1)) == P(0, 0)
+    # Beside it, the two ends are the two endpoints.
+    assert segment.tangentVertex(P(4, 0)) == P(0, 0)
+    assert segment.tangentVertexCW(P(4, 0)) == P(4, 4)
+    with pytest.raises(pgl.PreconditionError):
+        segment.tangentVertex(P(1, 1))
+    with pytest.raises(pgl.PreconditionError):
+        pgl.DynamicConvexHull().tangentVertex(P(0, 0))
+
+
 def test_collinear_points_keep_only_the_two_extremes():
     points = [P(i, 2 * i) for i in range(6)]
     hull = pgl.DynamicConvexHull(points)

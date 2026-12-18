@@ -27,8 +27,8 @@ README](../README.md) for a tour, then:
   [transformations](shape_methods.md#transformations), intersections, distances,
   and iteration.
 - [algorithms.md](algorithms.md) — convex hull, segment intersection, smallest
-  enclosing disk, closest pair, clustering, visibility, point sorting,
-  polyominoes.
+  enclosing disk, closest pair, clustering, Tukey depth, visibility, point
+  sorting, polyominoes.
 - [data_structures.md](data_structures.md) — `ShapeTree`, `IntervalTree`,
   `DynamicConvexHull`, `Triangulation`, `Arrangement` and `Graph`.
 - [canvas.md](canvas.md) — drawing shapes and exporting them as SVG, PDF or Ipe,

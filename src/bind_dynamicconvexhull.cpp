@@ -83,6 +83,18 @@ void bind_dynamicconvexhull(nb::module_ &m) {
             "The hull vertex maximizing the dot product with direction, the lexicographically "
             "smallest among ties, in O(log n). The set must not be empty and direction must "
             "not be zero.");
+    cls.def("tangentVertex", [](const DynamicConvexHull &h, const Point &p) { return h.tangentVertex(p); },
+            nb::arg("point"),
+            "The counterclockwise end of the hull seen from point: the hull vertex t with every "
+            "stored point to the right of or on the line from point through t; where that line "
+            "runs along a hull edge, the endpoint nearer to point. O(log^2 n). The set must not "
+            "be empty and its closed hull must not contain point.");
+    cls.def("tangentVertexCW", [](const DynamicConvexHull &h, const Point &p) { return h.tangentVertexCW(p); },
+            nb::arg("point"),
+            "The clockwise end of the hull seen from point: the hull vertex t with every stored "
+            "point to the left of or on the line from point through t; where that line runs "
+            "along a hull edge, the endpoint nearer to point. O(log^2 n). The set must not be "
+            "empty and its closed hull must not contain point.");
     cls.def("bbox", &DynamicConvexHull::bbox,
             "Bounding box of the stored points, in O(log n). The set must not be empty.");
     cls.def("vertices", &DynamicConvexHull::vertices,
